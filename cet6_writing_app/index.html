@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CET-6 六级作文高分模板与近三年真题范文工作台</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btnToggleSidebar" class="icon-btn mobile-only" title="打开真题目录" aria-label="打开真题目录">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+        <div class="brand">
+          <div class="brand-mark">写</div>
+          <div class="brand-text">
+            <h1>CET-6 六级作文高分工作台</h1>
+            <span class="brand-sub">精炼四大模板 · 2012–2026 历年真题 84 套范文 · 限时仿写</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-view="essays" role="tab">历年真题范文</button>
+        <button class="nav-tab" data-view="templates" role="tab">高分模板与方法论</button>
+        <button class="nav-tab" data-view="bank" role="tab">黄金句型与词块 <span id="badgeStarred" class="pill-count">0</span></button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="progress-summary" title="已掌握篇数 / 总篇数">
+          <div class="progress-track">
+            <div id="topProgressFill" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <span id="topProgressLabel" class="progress-label">0 / 84 已掌握</span>
+        </div>
+        <button id="btnTheme" class="icon-btn" title="切换深色/浅色主题" aria-label="切换主题">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- View 1: 2024-2026 Real Prompts & Model Essays -->
+      <div id="viewEssays" class="workspace view-panel active">
+        <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+        <!-- Left Navigator -->
+        <aside id="sidebar" class="sidebar">
+          <div class="sidebar-header">
+            <div class="search-box">
+              <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input id="searchInput" type="search" placeholder="搜索真题主题、首句或关键词..." />
+            </div>
+            <div class="filter-grid">
+              <select id="filterYear" aria-label="按年份筛选">
+                <option value="all">全部年份</option>
+              </select>
+              <select id="filterTemplate" aria-label="按模板筛选">
+                <option value="all">全部模板</option>
+              </select>
+              <select id="filterTopic" aria-label="按题材筛选">
+                <option value="all">全部题材</option>
+              </select>
+              <select id="filterStatus" aria-label="按掌握状态筛选">
+                <option value="all">全部状态</option>
+                <option value="unmastered">待掌握</option>
+                <option value="mastered">已掌握</option>
+                <option value="bookmarked">已收藏</option>
+                <option value="drafted">已写草稿</option>
+              </select>
+            </div>
+            <div class="list-meta">
+              <span id="filteredCount">共 84 套真题</span>
+              <button id="btnResetFilters" class="link-btn" hidden>重置筛选</button>
+            </div>
+          </div>
+          <div id="essayList" class="question-list"></div>
+        </aside>
+
+        <!-- Main Study Canvas -->
+        <section class="study-canvas">
+          <!-- Exam Toolbar -->
+          <div class="exam-toolbar card">
+            <div class="exam-meta-left">
+              <span id="examBadge" class="exam-badge">2026年6月 · 第1套</span>
+              <button id="examTemplateBtn" class="tag tag-template" title="点击查看此模板详情">模板 A · 素养与品质价值型</button>
+              <span id="examTopic" class="tag tag-topic">文化传承</span>
+              <a id="examPdfLink" class="pdf-link" href="#" target="_blank" rel="noopener" title="打开本地真题原卷 PDF">
+                📄 查看原卷 PDF
+              </a>
+            </div>
+            <div class="exam-meta-right">
+              <button id="btnPrev" class="btn btn-xs btn-outline">← 上一篇</button>
+              <button id="btnNext" class="btn btn-xs btn-outline">下一篇 →</button>
+              <button id="btnBookmark" class="btn btn-xs btn-outline">☆ 收藏</button>
+              <button id="btnMarkMastered" class="btn btn-xs btn-outline">✓ 标记已掌握</button>
+            </div>
+          </div>
+
+          <!-- Official Directions Card -->
+          <article class="card prompt-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2 id="essayTitle">传统文化与文化自信</h2>
+                <span class="muted-meta">官方原题 Directions · 30 分钟 · 150–200 词</span>
+              </div>
+              <button id="btnCopyOpening" class="btn btn-xs btn-outline">📋 复制给定首句</button>
+            </div>
+            <p id="directionsText" class="directions-text"></p>
+            <div id="openingBox" class="opening-box">
+              <span class="opening-label">必须抄写的给定首句</span>
+              <span id="openingSentenceText" class="opening-quote"></span>
+            </div>
+          </article>
+
+          <!-- Model Essay with Interactive Structure Anatomy -->
+          <article class="card essay-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2>运用模板方法的高分范文</h2>
+                <span id="essayWordBadge" class="word-pill">180 词 · 黄金区间</span>
+              </div>
+              <div class="card-actions">
+                <label class="toggle-chip" title="按结构角色着色：首句 / 模板骨架 / 话题血肉 / 高分语法">
+                  <input id="toggleAnatomy" type="checkbox" checked />
+                  <span>🎨 结构透视</span>
+                </label>
+                <label class="toggle-chip" title="显示或隐藏逐段中文参考译文">
+                  <input id="toggleTranslation" type="checkbox" checked />
+                  <span>译 中文对照</span>
+                </label>
+                <button id="btnSpeakEssay" class="btn btn-xs btn-outline">🔊 朗读全文</button>
+                <button id="btnCopyEssay" class="btn btn-xs btn-outline">📋 复制范文</button>
+              </div>
+            </div>
+
+            <div id="anatomyLegend" class="anatomy-legend">
+              <span class="legend-chip"><i class="swatch swatch-given"></i>给定首句</span>
+              <span class="legend-chip"><i class="swatch swatch-frame"></i>模板骨架（可复用）</span>
+              <span class="legend-chip"><i class="swatch swatch-flesh"></i>话题血肉（按题替换）</span>
+              <span class="legend-chip"><i class="swatch swatch-highlight"></i>高分语法亮点（倒装/虚拟/强调/分词）</span>
+            </div>
+
+            <div id="essayBody" class="essay-body"></div>
+          </article>
+
+          <!-- 4-Step Method Deconstruction -->
+          <article class="card method-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2>四步技巧拆解：这篇范文是如何“写”出来的？</h2>
+                <span class="muted-meta">看懂审题思路、去模板化技巧与高分语法嵌入点</span>
+              </div>
+            </div>
+            <div id="methodGrid" class="method-grid"></div>
+            <div id="grammarList" class="grammar-list"></div>
+          </article>
+
+          <!-- Reusable Topic Phrases -->
+          <article class="card phrases-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2>本篇高分替换词块</h2>
+                <span class="muted-meta">点击 🔊 听发音，点击 ☆ 收藏到个人词块本</span>
+              </div>
+            </div>
+            <div id="phrasesGrid" class="phrases-grid"></div>
+          </article>
+
+          <!-- Guided Timed Practice Studio -->
+          <article class="card practice-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2>✍️ 限时仿写工作台（套用方法自己写一遍）</h2>
+                <span class="muted-meta">草稿自动保存在本地浏览器 · 建议对照模板骨架完成 150–200 词</span>
+              </div>
+              <div class="timer-bar">
+                <span id="timerDisplay" class="timer-display">30:00</span>
+                <button id="btnTimerToggle" class="btn btn-xs btn-primary">▶ 开始计时</button>
+                <button id="btnTimerReset" class="btn btn-xs btn-outline">重置</button>
+              </div>
+            </div>
+
+            <div class="practice-tools">
+              <button id="btnInsertOpening" class="btn btn-xs btn-outline">+ 插入给定首句</button>
+              <button id="btnInsertUltimate" class="btn btn-xs btn-primary">⚡ 插入终极万能模板</button>
+              <button id="btnInsertSkeleton" class="btn btn-xs btn-outline">+ 插入本题细分骨架</button>
+              <button id="btnClearDraft" class="btn btn-xs btn-ghost">清空草稿</button>
+              <div class="word-meter">
+                <span id="draftWordCount" class="draft-word-count">0 词</span>
+                <span id="draftWordStatus" class="draft-status status-low">目标 150–200 词</span>
+              </div>
+            </div>
+
+            <textarea
+              id="practiceTextarea"
+              class="practice-textarea"
+              rows="9"
+              placeholder="点击上方「+ 插入给定首句」或「+ 插入对应模板骨架」，开始限时仿写练习..."
+            ></textarea>
+            <div class="practice-foot">
+              <span id="draftSavedHint" class="muted-meta">尚未输入草稿</span>
+              <button id="btnCopyDraft" class="btn btn-xs btn-outline">📋 复制我的作文</button>
+            </div>
+          </article>
+        </section>
+      </div>
+
+      <!-- View 2: High-Score Templates & 4-Step Methodology -->
+      <div id="viewTemplates" class="view-panel subview">
+        <div class="subview-inner">
+          <section class="card hero-banner">
+            <div>
+              <h2>英语六级（CET-6）精炼高分模板体系</h2>
+              <p class="muted-meta">
+                覆盖 <strong>2012–2026 全部 84 套真题</strong>：把网上繁杂模板浓缩为“1 张 3×3 极简万能卡 + 4 套极简题型公式”。背熟固定逻辑锚点，考场只需按题填充血肉与 1 个微例证，稳冲 14 分档。
+              </p>
+            </div>
+          </section>
+
+          <!-- Ultimate 1-for-All Template Card -->
+          <section class="card section-block ultimate-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h3 id="ultimateTitle">🏆 终极万能一页模板</h3>
+                <span id="ultimateSub" class="muted-meta"></span>
+              </div>
+              <button id="btnCopyUltimate" class="btn btn-sm btn-primary">📋 复制终极万能模板</button>
+            </div>
+            <div id="ultimateBody" class="template-paras"></div>
+            <div class="ultimate-demo-box">
+              <div class="ultimate-demo-bar">
+                <span class="demo-bar-label">👇 同一套模板直接套近三年 3 类不同真题实测（绿底为自填 5 处）：</span>
+                <div id="ultimateDemoTabs" class="demo-tabs"></div>
+              </div>
+              <div id="ultimateDemoPreview" class="ultimate-demo-preview anatomy-on"></div>
+            </div>
+          </section>
+
+          <!-- 3x3 Quick Formula Card -->
+          <section class="card section-block quick-formula-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h3 id="quickFormulaTitle">六级作文 3×3 极简万能卡</h3>
+                <span id="quickFormulaSub" class="muted-meta"></span>
+              </div>
+            </div>
+            <div id="quickFormulaGrid" class="quick-formula-grid"></div>
+          </section>
+
+          <!-- 4-Step Method -->
+          <section class="card section-block">
+            <div class="card-header">
+              <h3>考场 30 分钟 · 四步高分写作法</h3>
+            </div>
+            <div id="fourStepsGrid" class="four-steps-grid"></div>
+          </section>
+
+          <!-- Scoring Rubric -->
+          <section class="card section-block">
+            <div class="card-header">
+              <h3>CET-6 作文官方评分分档与避坑对照</h3>
+            </div>
+            <div id="rubricGrid" class="rubric-grid"></div>
+          </section>
+
+          <!-- 5 Core Adaptive Templates -->
+          <section class="card section-block">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h3>四大精炼通用模板（覆盖 2012–2026 全部 84 套真题）</h3>
+                <span class="muted-meta">模板 1–3 为主力三段式，模板 4 为图画/图表 P1 速成开头（P2/P3 直接复用模板 1 或 3）</span>
+              </div>
+            </div>
+            <div id="templatesContainer" class="templates-stack"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- View 3: Golden Sentences & Starred Phrase Bank -->
+      <div id="viewBank" class="view-panel subview">
+        <div class="subview-inner">
+          <div class="card subview-header">
+            <div>
+              <h2>黄金句型库与真题高分词块</h2>
+              <p class="muted-meta">按段落功能分类的高分句型（倒装/虚拟/强调/分词）及 2012–2026 全真题高分词块，支持闪卡复习与学习记录备份。</p>
+            </div>
+            <div class="vocab-controls">
+              <input id="bankSearch" type="search" placeholder="搜索句型、中文释义或词块..." />
+              <select id="bankCategory">
+                <option value="all">全部功能分类</option>
+                <option value="开头破题">开头破题</option>
+                <option value="中段展开">中段展开</option>
+                <option value="结尾升华">结尾升华</option>
+                <option value="真题词块">真题高分词块</option>
+              </select>
+              <label class="toggle-chip">
+                <input id="bankStarredOnly" type="checkbox" />
+                <span>仅看已收藏</span>
+              </label>
+              <button id="btnStartFlashcards" class="btn btn-primary btn-sm">🎴 词块闪卡</button>
+            </div>
+          </div>
+
+          <!-- Flashcard Stage -->
+          <div id="flashcardStage" class="card flashcard-stage" hidden>
+            <div class="flashcard-top">
+              <span id="flashcardCounter">1 / 15</span>
+              <button id="btnCloseFlashcards" class="btn btn-xs btn-ghost">退出闪卡</button>
+            </div>
+            <div id="flashcardBox" class="flashcard-box" tabindex="0">
+              <div class="flashcard-front">
+                <span id="fcMeta" class="tag tag-topic"></span>
+                <div id="fcZh" class="fc-main"></div>
+                <div class="fc-hint">点击卡片翻转查看英文表达</div>
+              </div>
+              <div class="flashcard-back" hidden>
+                <span id="fcPos" class="fc-pos"></span>
+                <div id="fcEn" class="fc-en"></div>
+                <div id="fcSource" class="fc-source"></div>
+              </div>
+            </div>
+            <div class="flashcard-actions">
+              <button id="btnFcPrev" class="btn btn-outline btn-sm">← 上一个</button>
+              <button id="btnFcStar" class="btn btn-outline btn-sm">☆ 收藏</button>
+              <button id="btnFcSpeak" class="btn btn-outline btn-sm">🔊 发音</button>
+              <button id="btnFcNext" class="btn btn-primary btn-sm">下一个 →</button>
+            </div>
+          </div>
+
+          <div id="bankCountInfo" class="muted-meta" style="margin: 12px 0;"></div>
+
+          <h3 class="subsection-title">黄金加分句型 (10 句核心插件)</h3>
+          <div id="goldenGrid" class="golden-grid"></div>
+
+          <h3 class="subsection-title" style="margin-top: 24px;">历年真题高分替换词块 (2012–2026)</h3>
+          <div id="allPhrasesGrid" class="vocab-cards-grid"></div>
+
+          <div class="card section-block backup-card" style="margin-top: 24px;">
+            <div>
+              <h3>学习进度与草稿备份</h3>
+              <p class="muted-meta">已掌握篇目、收藏夹、个人词块与仿写草稿均保存在本地浏览器，可随时导出或导入恢复。</p>
+            </div>
+            <div class="backup-actions">
+              <button id="btnExportData" class="btn btn-outline btn-sm">⬇ 导出学习数据 (.json)</button>
+              <label class="btn btn-outline btn-sm file-btn">
+                ⬆ 导入恢复
+                <input id="inputImportData" type="file" accept=".json" hidden />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="data_templates.js"></script>
+  <script src="data_essays_2022_2026.js"></script>
+  <script src="data_essays_2017_2021.js"></script>
+  <script src="data_essays_2012_2016.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

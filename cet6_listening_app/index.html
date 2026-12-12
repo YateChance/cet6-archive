@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CET-6 六级真题听力精听工作台 (2022–2026)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btnToggleSidebar" class="icon-btn mobile-only" title="打开真题目录" aria-label="打开真题目录">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+        <div class="brand">
+          <div class="brand-mark">听</div>
+          <div class="brand-text">
+            <h1>CET-6 六级真题听力精听工作台</h1>
+            <span class="brand-sub">2022–2026 近五年 17 套真题官方音频 · 分段精听与逐题精讲</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-view="practice" role="tab">真题听力实战</button>
+        <button class="nav-tab" data-view="mistakes" role="tab">错题与收藏 <span id="badgeMistakes" class="pill-count">0</span></button>
+        <button class="nav-tab" data-view="skills" role="tab">同义替换与技巧</button>
+        <button class="nav-tab" data-view="stats" role="tab">练习统计</button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="progress-summary" title="已交卷套数 / 总套数">
+          <div class="progress-track">
+            <div id="topProgressFill" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <span id="topProgressLabel" class="progress-label">0 / 17 已交卷</span>
+        </div>
+        <button id="btnRandom" class="btn btn-outline btn-sm" title="随机打开一套未练习真题">
+          🎲 随机一套
+        </button>
+        <button id="btnTheme" class="icon-btn" title="切换深色/浅色主题" aria-label="切换主题">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- View 1: Listening Practice Studio -->
+      <div id="viewPractice" class="workspace view-panel active">
+        <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+        <!-- Left Navigator -->
+        <aside id="sidebar" class="sidebar">
+          <div class="sidebar-header">
+            <div class="search-box">
+              <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input id="searchInput" type="search" placeholder="搜索真题年份、关键词或原文..." />
+            </div>
+            <div class="filter-grid">
+              <select id="filterYear" aria-label="按年份筛选">
+                <option value="all">全部年份</option>
+              </select>
+              <select id="filterStatus" aria-label="按练习状态筛选">
+                <option value="all">全部状态</option>
+                <option value="unstarted">未开始</option>
+                <option value="inprogress">作答中</option>
+                <option value="submitted">已交卷</option>
+                <option value="hasmistakes">有错题</option>
+                <option value="bookmarked">已收藏</option>
+              </select>
+            </div>
+            <div class="list-meta">
+              <span id="filteredCount">共 17 套真题</span>
+              <button id="btnResetFilters" class="link-btn" hidden>重置筛选</button>
+            </div>
+          </div>
+          <div id="paperList" class="question-list"></div>
+        </aside>
+
+        <!-- Main Study Canvas -->
+        <section class="study-canvas">
+          <!-- Exam Toolbar -->
+          <div class="exam-toolbar card">
+            <div class="exam-meta-left">
+              <span id="examBadge" class="exam-badge">2026年6月 · 第1套</span>
+              <span id="examDurationTag" class="tag tag-topic">⏱ 25:35</span>
+              <a id="examPdfLink" class="pdf-link" href="#" target="_blank" rel="noopener" title="打开本地真题原卷 PDF">
+                📄 原卷 PDF
+              </a>
+            </div>
+            <div class="exam-meta-right">
+              <div class="mode-switch" title="选择练习或复盘模式">
+                <button id="btnModeExam" class="mode-btn active" data-mode="exam">🎧 模拟做题</button>
+                <button id="btnModeStudy" class="mode-btn" data-mode="study">📖 精听解析</button>
+              </div>
+              <button id="btnBookmarkPaper" class="btn btn-xs btn-outline" title="收藏本套真题">☆ 收藏</button>
+              <button id="btnResetPaper" class="btn btn-xs btn-outline" title="清空本套作答重新练习">↺ 重做</button>
+              <button id="btnSubmitPaper" class="btn btn-xs btn-primary">✓ 交卷批改</button>
+            </div>
+          </div>
+
+          <!-- Sticky Audio Player Dock -->
+          <div id="playerDock" class="card player-dock">
+            <audio id="audioEl" preload="metadata"></audio>
+            <div class="player-main-row">
+              <div class="player-transport">
+                <button id="btnRewind5" class="btn btn-xs btn-outline" title="后退 5 秒 (←)">↺ 5s</button>
+                <button id="btnPlayPause" class="btn btn-sm btn-primary play-btn" title="播放 / 暂停 (空格)">▶ 播放</button>
+                <button id="btnForward5" class="btn btn-xs btn-outline" title="快进 5 秒 (→)">5s ↻</button>
+              </div>
+
+              <div class="player-scrub">
+                <span id="timeCurrent" class="time-mono">00:00</span>
+                <input id="seekRange" type="range" min="0" max="1000" value="0" step="1" aria-label="音频进度条" />
+                <span id="timeTotal" class="time-mono">00:00</span>
+              </div>
+
+              <div class="player-extras">
+                <select id="speedSelect" class="speed-select" aria-label="播放倍速" title="播放倍速">
+                  <option value="0.75">0.75×</option>
+                  <option value="0.85">0.85×</option>
+                  <option value="0.9">0.9×</option>
+                  <option value="1" selected>1.0×</option>
+                  <option value="1.15">1.15×</option>
+                  <option value="1.25">1.25×</option>
+                  <option value="1.5">1.5×</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="player-sub-row">
+              <div class="ab-controls">
+                <span class="ab-label">A-B 复读:</span>
+                <button id="btnSetA" class="btn btn-xs btn-outline" title="将当前播放位置设为起点 A">设 A 点</button>
+                <button id="btnSetB" class="btn btn-xs btn-outline" title="将当前播放位置设为终点 B 并开始循环">设 B 点</button>
+                <button id="btnLoopPassage" class="btn btn-xs btn-outline" title="单篇循环播放当前所在篇章">🔁 循环本篇</button>
+                <button id="btnClearAB" class="btn btn-xs btn-ghost" hidden>✕ 清除</button>
+                <span id="abStatusText" class="ab-status"></span>
+              </div>
+              <div id="passageJumpPills" class="passage-jump-pills"></div>
+            </div>
+          </div>
+
+          <!-- Score Summary Banner (shown after grading) -->
+          <div id="scoreBanner" class="card score-banner" hidden></div>
+
+          <!-- Answer Sheet + Section Filter -->
+          <div class="card sheet-card">
+            <div class="sheet-top">
+              <div class="sheet-title-wrap">
+                <span class="sheet-title">答题卡（1–25题）</span>
+                <span id="sheetProgressHint" class="muted-meta">已作答 0 / 25</span>
+              </div>
+              <div class="sheet-controls">
+                <div class="section-filter-pills">
+                  <button class="sec-pill active" data-sec="ALL">全部 7 篇</button>
+                  <button class="sec-pill" data-sec="A">Section A (1–8)</button>
+                  <button class="sec-pill" data-sec="B">Section B (9–15)</button>
+                  <button class="sec-pill" data-sec="C">Section C (16–25)</button>
+                </div>
+                <label class="toggle-chip" title="模拟真题试卷默认不印题干；开启后可在做题时提前看到题目问句">
+                  <input id="toggleShowStems" type="checkbox" />
+                  <span>显示题干</span>
+                </label>
+                <label id="wrapOnlyWrong" class="toggle-chip" hidden>
+                  <input id="toggleOnlyWrong" type="checkbox" />
+                  <span>只看错题</span>
+                </label>
+              </div>
+            </div>
+            <div id="answerSheetGrid" class="answer-sheet-grid"></div>
+          </div>
+
+          <!-- Passages & Questions Container -->
+          <div id="passagesContainer" class="passages-container"></div>
+        </section>
+      </div>
+
+      <!-- View 2: Mistakes & Bookmarks -->
+      <div id="viewMistakes" class="view-panel subview">
+        <div class="subview-inner">
+          <section class="card hero-banner">
+            <div>
+              <h2>错题与收藏本</h2>
+              <p class="muted-meta">
+                交卷批改时错题自动归档于此；也可手动点击题目右上角 ☆ 收藏或 📌 标为错题。支持按题型、部分筛选重练与原文音频回放。
+              </p>
+            </div>
+            <div class="mistakes-filters">
+              <select id="mistakeSourceFilter" aria-label="按来源筛选">
+                <option value="all">全部（错题 + 收藏）</option>
+                <option value="wrong">仅错题</option>
+                <option value="starred">仅收藏</option>
+              </select>
+              <select id="mistakeSectionFilter" aria-label="按题型部分筛选">
+                <option value="all">全部 Section</option>
+                <option value="A">Section A 长对话</option>
+                <option value="B">Section B 听力篇章</option>
+                <option value="C">Section C 讲座/讲话</option>
+              </select>
+              <select id="mistakeQTypeFilter" aria-label="按考查题型筛选">
+                <option value="all">全部题型</option>
+              </select>
+            </div>
+          </section>
+
+          <div id="mistakesList" class="mistakes-list"></div>
+        </div>
+      </div>
+
+      <!-- View 3: Synonyms Bank & Listening Methodology -->
+      <div id="viewSkills" class="view-panel subview">
+        <div class="subview-inner">
+          <section class="card hero-banner">
+            <div>
+              <h2>2022–2026 高频同义替换词库 & 听力高分技巧</h2>
+              <p class="muted-meta">
+                收录 17 套近五年真题中真实考过的 <strong>「录音原词 ↔ 正确选项改写」</strong> 替换对，辅以闪卡自测与六级听力避坑指南。
+              </p>
+            </div>
+            <div class="mode-switch">
+              <button class="mode-btn active" data-skills-tab="synonyms">🔁 同义替换词库</button>
+              <button class="mode-btn" data-skills-tab="flashcard">🃏 闪卡自测</button>
+              <button class="mode-btn" data-skills-tab="guide">🧭 方法论与算分</button>
+            </div>
+          </section>
+
+          <!-- Sub-panel: Synonyms List -->
+          <div id="skillsSynonymsPanel" class="skills-subpanel">
+            <div class="card vocab-controls">
+              <input id="synSearchInput" type="search" placeholder="搜索听到原词、选项改写或解析（如 get ahead / replace / avoid）..." />
+              <select id="synSectionFilter" aria-label="按部分筛选">
+                <option value="all">全部 Section</option>
+                <option value="A">Section A 长对话</option>
+                <option value="B">Section B 听力篇章</option>
+                <option value="C">Section C 讲座/讲话</option>
+              </select>
+              <span id="synCountLabel" class="muted-meta"></span>
+            </div>
+            <div id="synonymGrid" class="synonym-grid"></div>
+          </div>
+
+          <!-- Sub-panel: Flashcards -->
+          <div id="skillsFlashcardPanel" class="skills-subpanel" hidden>
+            <div class="card flashcard-wrap">
+              <div class="flashcard-head">
+                <span id="fcCounter" class="muted-meta">1 / 0</span>
+                <div class="card-actions">
+                  <select id="fcSectionFilter" aria-label="闪卡范围">
+                    <option value="all">全部真题替换对</option>
+                    <option value="A">Section A</option>
+                    <option value="B">Section B</option>
+                    <option value="C">Section C</option>
+                  </select>
+                  <button id="btnFcShuffle" class="btn btn-xs btn-outline">🔀 随机洗牌</button>
+                </div>
+              </div>
+              <div id="flashcardBox" class="flashcard-box" tabindex="0" role="button" aria-label="点击翻转闪卡">
+                <div class="flashcard-face" id="fcFront"></div>
+                <div class="flashcard-hint">点击卡片查看选项同义改写与解析</div>
+              </div>
+              <div class="flashcard-nav">
+                <button id="btnFcPrev" class="btn btn-sm btn-outline">← 上一张</button>
+                <button id="btnFcSpeak" class="btn btn-sm btn-outline">🔊 朗读英文</button>
+                <button id="btnFcNext" class="btn btn-sm btn-primary">下一张 →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-panel: Methodology & Scoring -->
+          <div id="skillsGuidePanel" class="skills-subpanel" hidden>
+            <div class="guide-grid">
+              <article class="card">
+                <h3>1. CET-6 听力标准分权重（总分 248.5 分）</h3>
+                <p class="muted-meta">六级总分 710 分，听力占 35%（满分 248.5 分，及格参照约 149 分）：</p>
+                <ul class="guide-list">
+                  <li><strong>Section A 长对话（第 1–8 题）</strong>：每题 <strong>7.1 分</strong>，共 8 题 = 56.8 分（约占听力 23%）。</li>
+                  <li><strong>Section B 听力篇章（第 9–15 题）</strong>：每题 <strong>7.1 分</strong>，共 7 题 = 49.7 分（约占听力 20%）。</li>
+                  <li><strong>Section C 讲座/讲话（第 16–25 题）</strong>：每题 <strong>14.2 分</strong>（2 倍权重！），共 10 题 = 142.0 分（占听力 <strong>57%</strong>）。</li>
+                </ul>
+                <p class="tip-callout">提分关键：Section C 一道题顶 Section A/B 两道题！冲高分务必重点攻克 16–25 题。</p>
+              </article>
+
+              <article class="card">
+                <h3>2. 考前预读三步法（Directions 黄金 90 秒）</h3>
+                <ul class="guide-list">
+                  <li><strong>竖看找同异</strong>：同一题 4 个选项纵览比较，相同词汇往往提示主题，差异部分（动词、宾语、态度词）才是真正考点。</li>
+                  <li><strong>横看划实词</strong>：重点圈出主语、谓语动词、形容词及数字/专有名词，预测问题会怎么问（原因、方式、目的还是态度）。</li>
+                  <li><strong>先看 Section C 选项</strong>：讲座信息密度最高，利用开场试音与 Directions 时间提前扫读 16–25 题可大幅降低听音负荷。</li>
+                </ul>
+              </article>
+
+              <article class="card">
+                <h3>3. 必抓的六大出题信号词</h3>
+                <ul class="guide-list">
+                  <li><strong>转折对比</strong>：<code>but, however, yet, actually, in fact, rather than</code>（转折之后几乎必出考点）。</li>
+                  <li><strong>因果总结</strong>：<code>because, due to, result in, lead to, therefore, that's why</code>。</li>
+                  <li><strong>开头结尾与主旨</strong>：对话前两轮、文章首段首句与末段建议总结句。</li>
+                  <li><strong>强调与建议</strong>：<code>most importantly, the key is, recommend, should, make sure</code>。</li>
+                  <li><strong>举例与引用</strong>：<code>for instance, studies show, research found, according to</code>。</li>
+                  <li><strong>否定与反常</strong>：<code>rarely, little, fail to, contrary to, unlike</code>。</li>
+                </ul>
+              </article>
+
+              <article class="card">
+                <h3>4. 四大高频干扰项陷阱（真题拆解统计）</h3>
+                <ul class="guide-list">
+                  <li><strong>原词陷阱（最常见）</strong>：把录音中出现的某个高辨识度单词原封不动拼进错误选项，却偷换了主语、动作或因果。</li>
+                  <li><strong>张冠李戴</strong>：将 A 人物/A 阶段的特征安到 B 身上（如把男方观点安在女方身上，或把过去做法当成现在建议）。</li>
+                  <li><strong>过度推断</strong>：用绝对化词汇（<code>only, always, completely, never</code>）或脑补出录音未提及的结论。</li>
+                  <li><strong>正反颠倒</strong>：忽略否定词或转折词，选了与说话人真实态度相反的选项。</li>
+                </ul>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- View 4: Statistics -->
+      <div id="viewStats" class="view-panel subview">
+        <div class="subview-inner">
+          <div id="statsOverviewGrid" class="stats-overview-grid"></div>
+          <div class="stats-two-col">
+            <section class="card">
+              <div class="card-header">
+                <h3>各题型部分正确率（Section A / B / C）</h3>
+              </div>
+              <div id="statsSectionBars" class="stats-bars"></div>
+            </section>
+            <section class="card">
+              <div class="card-header">
+                <h3>高频考查题型正确率</h3>
+              </div>
+              <div id="statsQTypeBars" class="stats-bars"></div>
+            </section>
+          </div>
+          <section class="card">
+            <div class="card-header">
+              <h3>17 套真题作答明细</h3>
+            </div>
+            <div id="statsTableWrap" class="stats-table-wrap"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+[年份: 2017年6月 | 卷别: 第1套 | 题型: Section C - Passage 1（仔细阅读）]
+
+Open data sharers are still in the minority in many fields. Although many researchers broadly agree that public a
+ccess to raw data would accelerate science, most are reluctant to post theresults of their own labors online.
+Some communities have agreed to share online—geneticists, for example, post DNA sequences at the GenBan
+k repository (库) , and astronomers are accustomed to accessing images of galaxies and stars from, say, the Sloan Di
+gital Sky Survey, a telescope that has observed some 500 million objects—but these remain the exception, not the rul
+e. Historically, scientists have objected to sharing for many reasons: it is a lot of work; until recently, good database
+s did no t exist; grant funders were not pushing for sharing; it has been difficult to agree on standards for formattin
+g data; and there is no agreed way to assign credit for data.
+But the barriers are disappearing, in part because journals and funding agencies worldwide are encouraging scie
+ntists to make their data public. Last year, the Royal Society in London said in its report that scientists need to "shif
+t away from a research culture where data is viewed as a private preserve". Funding agencies note that data paid fo
+r with public money should be public information, and the scientific community is recognizing that data can now b
+e shared digitally in ways that were not possible before. To match the growing demand, services are springing up to
+make it easier to publish research products online and enable other researchers to discover and cite them.
+Although calls to share data often concentrate on the moral advantages of sharing, the practice is not purely altr
+uistic (利他的). Researchers who share get plenty of personal benefits, including more connections with colleagues, i
+mproved visibility and increased citations. The most successful sharers—those whose data are downloaded and cite
+d the most often---get noticed, and their work gets used. For example, one of the most popular data sets on multidisc
+第 页 共 页
+iplinary repository Dryad is about wood density around the world; it has been downloaded 5,700 times. Co-author A
+my Zanne thinks that users probably range from climate-change researchers wanting to estimate how much carbon i
+s stored in biomass, to foresters looking for information on different grades of timber. "I'd much prefer to have my d
+ata used by the maximum number of people to ask their own questions," she says. "It's important to allow readers a
+nd reviewers to see exactly how you arrive at your results. Publishing data and code allows your science to be repro
+ducible."
+Even people whose data are less popular can benefit. By making the effort to organize and label files so others c
+an understand them, scientists become more organized and better disciplined themselves, thus avoiding confusion lat
+er on.
+46. What do many researchers generally accept?
+A) It is imperative to protect scientists' patents.
+B) Repositories are essential to scientific research.
+C) Open data sharing is most important to medical science.
+D) Open data sharing is conducive to scientific advancement.
+47. What is the attitude of most researchers towards making their own data public?
+A) Opposed.
+B) Ambiguous.
+C) Liberal.
+D) Neutral.
+48. According to the passage, what might hinder open data sharing?
+A) The fear of massive copying.
+B) The lack of a research culture.
+C) The belief that research data is private intellectual property.
+D) The concern that certain agencies may make a profit out of it.
+49. What helps lift some of the barriers to open data sharing?
+A) The ever-growing demand for big data.
+B) The advancement of digital technology.
+C) The changing attitude of journals and funders.
+D) The trend of social and economic development.
+50. Dryad serves as an example to show how open data sharing ________.
+A) is becoming increasingly popular
+B) benefits sharers and users alike
+C) makes researchers successful
+D) saves both money and labor

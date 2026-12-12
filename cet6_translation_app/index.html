@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CET-6 六级真题翻译精读库 (2013–2026)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btnToggleSidebar" class="icon-btn mobile-only" title="打开真题目录" aria-label="打开真题目录">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="brand">
+          <div class="brand-mark">读</div>
+          <div class="brand-text">
+            <h1>CET-6 六级翻译精读库</h1>
+            <span class="brand-sub">2013–2026 历年真题 80 篇 · 分级译文与精讲</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-view="reading" role="tab">双语精读</button>
+        <button class="nav-tab" data-view="vocab" role="tab">高频词库 <span id="badgeStarredVocab" class="pill-count">0</span></button>
+        <button class="nav-tab" data-view="stats" role="tab">阅读进度</button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="progress-summary" title="已读篇数 / 总篇数">
+          <div class="progress-track">
+            <div id="topProgressFill" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <span id="topProgressLabel" class="progress-label">0 / 80 已读</span>
+        </div>
+        <button id="btnRandom" class="btn btn-secondary btn-sm" title="随机打开一篇未读真题">
+          🎲 随机一篇
+        </button>
+        <button id="btnTheme" class="icon-btn" title="切换深色/浅色主题" aria-label="切换主题">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- View 1: Bilingual Reading Studio -->
+      <div id="viewReading" class="workspace view-panel active">
+        <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+        <!-- Left Question Navigator -->
+        <aside id="sidebar" class="sidebar">
+          <div class="sidebar-header">
+            <div class="search-box">
+              <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="searchInput" type="search" placeholder="搜索真题、主题或关键词..." />
+            </div>
+            <div class="filter-grid">
+              <select id="filterYear" aria-label="按年份筛选">
+                <option value="all">全部年份</option>
+              </select>
+              <select id="filterTopic" aria-label="按题材筛选">
+                <option value="all">全部题材</option>
+              </select>
+              <select id="filterDifficulty" aria-label="按难度筛选">
+                <option value="all">全部难度</option>
+                <option value="基础">基础</option>
+                <option value="中等">中等</option>
+                <option value="进阶">进阶</option>
+              </select>
+              <select id="filterStatus" aria-label="按阅读状态筛选">
+                <option value="all">全部状态</option>
+                <option value="unread">未读</option>
+                <option value="read">已读</option>
+                <option value="bookmarked">已收藏</option>
+              </select>
+            </div>
+            <div class="list-meta">
+              <span id="filteredCount">共 80 篇真题</span>
+              <button id="btnResetFilters" class="link-btn" style="display:none;">重置筛选</button>
+            </div>
+          </div>
+          <div id="questionList" class="question-list"></div>
+        </aside>
+
+        <!-- Main Reading Canvas -->
+        <section class="study-canvas">
+          <!-- Exam Meta + Tier + Mask Controls -->
+          <div class="exam-toolbar card">
+            <div class="exam-meta-left">
+              <span id="examBadge" class="exam-badge">2026年6月 · 第1套</span>
+              <span id="examTopic" class="tag tag-topic">科技与基建</span>
+              <span id="examDifficulty" class="tag tag-diff">中等</span>
+              <a id="examPdfLink" class="pdf-link" href="#" target="_blank" rel="noopener" title="打开本地真题原卷 PDF">
+                📄 查看原卷 PDF
+              </a>
+            </div>
+            <div class="exam-meta-right">
+              <div class="mode-switch tier-switch" title="按目标分数段选择参考译文版本">
+                <button class="mode-btn" data-tier="basic">基础版 9-11分</button>
+                <button class="mode-btn active" data-tier="both">双版对比</button>
+                <button class="mode-btn" data-tier="advanced">高分版 13-15分</button>
+              </div>
+              <div class="mode-switch" title="选择背诵遮罩方式">
+                <button class="mode-btn active" data-mask="none">双语对照</button>
+                <button class="mode-btn" data-mask="en">遮罩英文</button>
+                <button class="mode-btn" data-mask="zh">遮罩中文</button>
+              </div>
+              <button id="btnBookmark" class="btn btn-xs btn-outline" title="收藏本题">☆ 收藏</button>
+              <button id="btnMarkRead" class="btn btn-xs btn-outline" title="标记为已读">✓ 标记已读</button>
+            </div>
+          </div>
+
+          <!-- Bilingual Side-by-Side Passage Card -->
+          <article class="card passage-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2>真题原文与分级参考译文</h2>
+                <span id="passageMeta" class="muted-meta">184 字 · 7 句</span>
+              </div>
+              <div class="card-actions">
+                <label class="toggle-chip">
+                  <input id="toggleSentenceNums" type="checkbox" />
+                  <span>显示句序</span>
+                </label>
+                <button id="btnSpeakRef" class="btn btn-xs btn-outline" title="朗读当前所选版本英文译文">🔊 朗读英文</button>
+                <button id="btnCopyRef" class="btn btn-xs btn-outline">📋 复制译文</button>
+              </div>
+            </div>
+
+            <div class="compare-grid">
+              <div class="compare-col">
+                <div class="compare-label">
+                  <span>中文原题</span>
+                  <span id="zhMaskHint" class="mask-hint" hidden>点击下方区域临时显示</span>
+                </div>
+                <div id="promptContent" class="compare-box zh-box"></div>
+              </div>
+              <div class="compare-col">
+                <div class="compare-label">
+                  <span id="refColTitle">参考译文</span>
+                  <span id="enMaskHint" class="mask-hint" hidden>点击下方区域临时显示</span>
+                </div>
+                <div id="refMultiWrap" class="ref-multi-wrap"></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Key Vocabulary Card -->
+          <article class="card vocab-strip-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2>本篇核心词汇与基础替代</h2>
+                <span id="kwCountLabel" class="muted-meta">8 条</span>
+              </div>
+              <div class="card-actions">
+                <span class="muted-meta">同时列出基础词与高分表达，点击 ☆ 加入生词本</span>
+              </div>
+            </div>
+            <div id="hintsGrid" class="hints-grid"></div>
+          </article>
+
+          <!-- Sentence-by-Sentence Breakdown Card -->
+          <article class="card breakdown-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2>逐句分级对照与翻译解析</h2>
+                <span class="muted-meta">同一句同时对比基础保分写法与高分进阶写法</span>
+              </div>
+              <div class="nav-prev-next">
+                <button id="btnPrev" class="btn btn-xs btn-outline">← 上一篇</button>
+                <button id="btnNext" class="btn btn-xs btn-outline">下一篇 →</button>
+              </div>
+            </div>
+            <div id="breakdownList" class="breakdown-list"></div>
+          </article>
+        </section>
+      </div>
+
+      <!-- View 2: Vocabulary Hub -->
+      <div id="viewVocab" class="view-panel subview">
+        <div class="subview-inner">
+          <div class="subview-header card">
+            <div>
+              <h2>六级翻译高频核心词库</h2>
+              <p class="muted-meta">汇集 2013–2026 年 80 篇真题的核心词与基础替代表达，支持闪卡记忆与生词本筛选。</p>
+            </div>
+            <div class="vocab-controls">
+              <input id="vocabSearch" type="search" placeholder="搜索中文或英文表达..." />
+              <select id="vocabTopicFilter">
+                <option value="all">全部题材</option>
+              </select>
+              <label class="toggle-chip">
+                <input id="vocabStarredOnly" type="checkbox" />
+                <span>仅看生词本</span>
+              </label>
+              <button id="btnStartFlashcards" class="btn btn-primary btn-sm">🎴 闪卡背诵</button>
+            </div>
+          </div>
+
+          <!-- Flashcard Stage -->
+          <div id="flashcardStage" class="card flashcard-stage" hidden>
+            <div class="flashcard-top">
+              <span id="flashcardCounter">1 / 20</span>
+              <button id="btnCloseFlashcards" class="btn btn-xs btn-ghost">退出闪卡</button>
+            </div>
+            <div id="flashcardBox" class="flashcard-box" tabindex="0">
+              <div class="flashcard-front">
+                <span id="fcTopic" class="tag tag-topic"></span>
+                <div id="fcZh" class="fc-main"></div>
+                <div class="fc-hint">点击卡片翻转查看基础与高分英文</div>
+              </div>
+              <div class="flashcard-back" hidden>
+                <span id="fcPos" class="fc-pos"></span>
+                <div id="fcEn" class="fc-en"></div>
+                <div id="fcEnBasic" class="fc-en-basic"></div>
+                <div id="fcSource" class="fc-source"></div>
+              </div>
+            </div>
+            <div class="flashcard-actions">
+              <button id="btnFcPrev" class="btn btn-outline btn-sm">← 上一个</button>
+              <button id="btnFcStar" class="btn btn-outline btn-sm">☆ 加入生词本</button>
+              <button id="btnFcSpeak" class="btn btn-outline btn-sm">🔊 发音</button>
+              <button id="btnFcNext" class="btn btn-primary btn-sm">下一个 →</button>
+            </div>
+          </div>
+
+          <div id="vocabCountInfo" class="muted-meta" style="margin: 12px 0;"></div>
+          <div id="vocabGrid" class="vocab-cards-grid"></div>
+        </div>
+      </div>
+
+      <!-- View 3: Reading Progress -->
+      <div id="viewStats" class="view-panel subview">
+        <div class="subview-inner">
+          <div class="stats-overview-grid">
+            <div class="stat-card card">
+              <div class="stat-label">已读真题</div>
+              <div id="statRead" class="stat-value">0 / 80</div>
+              <div id="statReadSub" class="stat-sub">阅读进度 0%</div>
+            </div>
+            <div class="stat-card card">
+              <div class="stat-label">已收藏真题</div>
+              <div id="statBookmarked" class="stat-value">0</div>
+              <div class="stat-sub">重点篇目可反复精读</div>
+            </div>
+            <div class="stat-card card">
+              <div class="stat-label">生词本收藏</div>
+              <div id="statStarredWords" class="stat-value">0</div>
+              <div class="stat-sub">可在高频词库闪卡复习</div>
+            </div>
+            <div class="stat-card card">
+              <div class="stat-label">收录总句数</div>
+              <div id="statTotalSentences" class="stat-value">469</div>
+              <div class="stat-sub">每句均配基础+高分双版本</div>
+            </div>
+          </div>
+
+          <div class="card stats-section">
+            <div class="card-header">
+              <h3>按题材阅读进度</h3>
+            </div>
+            <div id="topicProgressList" class="topic-progress-list"></div>
+          </div>
+
+          <div class="card stats-section">
+            <div class="card-header">
+              <h3>历年真题阅读矩阵 (2013–2026)</h3>
+              <div class="legend">
+                <span class="legend-item"><i class="dot dot-none"></i>未读</span>
+                <span class="legend-item"><i class="dot dot-done"></i>已读</span>
+              </div>
+            </div>
+            <div id="yearMatrix" class="year-matrix"></div>
+          </div>
+
+          <div class="card stats-section backup-card">
+            <div>
+              <h3>阅读记录备份与恢复</h3>
+              <p class="muted-meta">已读标记、收藏夹与生词本保存在本地浏览器中，可随时导出备份。</p>
+            </div>
+            <div class="backup-actions">
+              <button id="btnExportData" class="btn btn-outline btn-sm">⬇ 导出阅读记录 (.json)</button>
+              <label class="btn btn-outline btn-sm file-btn">
+                ⬆ 导入备份
+                <input id="inputImportData" type="file" accept=".json" hidden />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
